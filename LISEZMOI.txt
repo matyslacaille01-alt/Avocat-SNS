@@ -1,0 +1,13 @@
+MISE EN LIGNE
+1. Mets ce dossier sur GitHub, puis sur vercel.com : Add New > Project > importe le dépôt > Deploy.
+2. Dans le projet Vercel : Storage (Marketplace) > Upstash Redis > crée la base et connecte-la au projet.
+3. discord.com/developers/applications > New Application > OAuth2 :
+   - copie le Client ID et le Client Secret
+   - Redirects : https://TON-SITE.vercel.app/api/auth
+4. Vercel > Settings > Environment Variables :
+   DISCORD_CLIENT_ID
+   DISCORD_CLIENT_SECRET
+   SESSION_SECRET   (un long texte au hasard, garde-le secret)
+5. Redéploie (Deployments > Redeploy).
+6. Connecte-toi avec Discord : ton compte est propriétaire, onglet "Permissions".
+   Un joueur apparaît dans la liste après sa première connexion.
