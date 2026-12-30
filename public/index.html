@@ -39,7 +39,7 @@ const membres=()=>Object.entries(users).map(([id,u])=>`<article><h3>${x(u.name)}
 function voir(){gr.innerHTML=me?`${x(me.name)} : ${me.owner?"Propriétaire":g} <a href="/api/auth?logout=1">Se déconnecter</a>`:`<a href="/api/auth">Se connecter avec Discord</a>`;
 const t={...noms};if(me&&me.owner)t.membres="Permissions";
 nav.innerHTML=Object.entries(t).map(([k,v])=>`<button data-p="${k}" aria-pressed="${k==page}">${v}</button>`).join("");
-if(page=="membres"){vue.innerHTML="<h2>Permissions</h2>"+membres();return}
+if(page=="membres"){vue.innerHTML=`<h2>Permissions</h2><form id="addm"><input name="user" aria-label="ID Discord" placeholder="ID Discord (17 à 20 chiffres)" inputmode="numeric" pattern="\\s*[0-9]{17,20}\\s*" required><input name="name" aria-label="Nom RP" placeholder="Nom (facultatif)"><select name="role" aria-label="Grade"><option>Ninja</option><option>Avocat</option><option>Juge</option></select><button class="go">Ajouter la personne</button></form>`+membres();return}
 vue.innerHTML=`<h2>${noms[page]}</h2><input id="q" aria-label="Rechercher" placeholder="Rechercher" value="${x(q)}"><div id="l">${liste()}</div>`+(page=="lois"&&g=="Juge"?`<h3>Importer le code complet</h3><form id="imp"><textarea name="c" rows="4" aria-label="Code à coller" placeholder="Colle ici tout ton Code pénal" required></textarea><button class="go">Remplacer les articles</button></form>`:"")+(droits[g].add.includes(page)?"<h3>Ajouter</h3>"+formulaire(-1,{t:"",x:""}):"")}
 document.addEventListener("click",ev=>{const n=ev.target.closest("button");if(!n)return;const d=n.dataset,i=+d.i;
 if(d.p){page=d.p;edit=null;q="";voir()}else if(d.a=="edit"){edit=i;voir()}else if(d.a=="annuler"){edit=null;voir()}
@@ -48,6 +48,7 @@ else if(d.a=="move")api({op:"move",cat:page,id:db[page][i].id})});
 document.addEventListener("change",ev=>{const u=ev.target.dataset.u;if(u)api({op:"role",user:u,role:ev.target.value})});
 document.addEventListener("input",ev=>{if(ev.target.id=="q"){q=ev.target.value;edit=null;l.innerHTML=liste()}});
 document.addEventListener("submit",ev=>{ev.preventDefault();const f=ev.target,v=Object.fromEntries(new FormData(f)),i=+f.dataset.i;
+if(f.id=="addm")return api({op:"role",user:v.user.trim(),name:v.name,role:v.role});
 if(f.id=="imp"){const a=v.c.split("📊")[0].split(/^\s*⚖️\s*/m).slice(1).map(p=>{const[t,...r]=p.trim().split("\n");return{t,x:r.join("\n").trim()}});if(!a.length)return alert("Aucun « ⚖️ Article » trouvé.");return api({op:"import",list:a})}
 api(i<0?{op:"add",cat:page,e:v}:{op:"set",cat:page,id:db[page][i].id,e:v})});
 voir();api();

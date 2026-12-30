@@ -9,7 +9,7 @@ if(req.method==="POST"){
 const{op,cat,id:eid,e,list,user,role:nr}=req.body||{},no=()=>res.status(403).send("Permission refusée.");
 const clean=v=>({t:String(v.t).slice(0,200),x:String(v.x).slice(0,20000)});
 if(!role)return no();
-if(op==="role"){if(!owner||user===OWNER||!s.users[user]||!["Ninja","Avocat","Juge"].includes(nr))return no();s.users[user].role=nr}
+if(op==="role"){if(!owner||user===OWNER||!/^\d{17,20}$/.test(user)||!["Ninja","Avocat","Juge"].includes(nr))return no();s.users[user]={name:String(req.body.name||"").trim().slice(0,60)||"Joueur ajouté",...s.users[user],role:nr}}
 else if(op==="import"){if(role!=="Juge"||!Array.isArray(list))return no();s.db.lois=list.map((v,i)=>({...clean(v),id:Date.now()+"-"+i}))}
 else if(op==="add"){if(!(can(cat)||cat==="demandes"))return no();s.db[cat].push({...clean(e),id:Date.now()+"",by:id})}
 else{if(!can(cat))return no();const i=s.db[cat].findIndex(v=>v.id===eid);if(i<0)return res.status(409).send("Élément introuvable, recharge la page.");
